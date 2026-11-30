@@ -65,14 +65,14 @@ export default async function TrainerAttendancePage({
         </div>
       )}
 
-      <div className="mt-5 flex items-baseline justify-between gap-3">
+      <div className="mt-5 flex items-center justify-between gap-3">
         <Link href={href({ week: shiftWeekStr(weekStart, -1) })} className="btn btn-ghost" aria-label="Vorherige Woche">
           ← Woche
         </Link>
         <div className="text-center text-sm font-semibold">
           {formatWeekLabel(weekStart)}
           {weekStart !== getWeekStart(today) && (
-            <Link href={href({ week: getWeekStart(today) })} className="ml-2 text-xs font-normal" style={{ color: "var(--dc-accent-700)" }}>
+            <Link href={href({ week: getWeekStart(today) })} className="chip ml-2 align-middle text-xs font-normal">
               Heute
             </Link>
           )}
@@ -83,6 +83,7 @@ export default async function TrainerAttendancePage({
       </div>
 
       <AttendanceBoard
+        key={`${roster.id}:${weekStart}`}
         rosterId={roster.id}
         today={today}
         weekStart={weekStart}

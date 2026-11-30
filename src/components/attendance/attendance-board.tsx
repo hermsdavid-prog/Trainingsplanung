@@ -26,10 +26,20 @@ export function AttendanceBoard({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  // Default: today's session (or the first of the week) is open.
-  const [openId, setOpenId] = useState<string | null>(
-    () => sessions.find((s) => s.date === today && !s.cancelled_at)?.id ?? null
-  );
+  // Several days can be open at once. Default: today's session, otherwise
+  // the next one still to come in this week.
+  const [openIds, setOpenIds] = useState<Set<string>>(() => {
+    const active = sessions.filter((s) => !s.cancelled_at);
+    const first = active.find((s) => s.date === today) ?? active.find((s) => s.date > today);
+    return new Set(first ? [first.id] : []);
+  });
+  const toggleOpen = (id: string) =>
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   // Optimistic absences: key "session:athlete" → absent?
   const [pending, setPending] = useState<Record<string, boolean>>({});
   const [formOpen, setFormOpen] = useState(false);
@@ -90,18 +100,19 @@ export function AttendanceBoard({
         {sessions.map((s) => {
           const cancelled = !!s.cancelled_at;
           const absentCount = cancelled ? 0 : members.filter((m) => absenceOf(s.id, m.id)).length;
-          const open = openId === s.id && !cancelled;
+          const open = openIds.has(s.id) && !cancelled;
           const future = s.date > today;
           return (
             <div key={s.id} style={{ background: "var(--dc-surface)", opacity: cancelled ? 0.6 : 1 }}>
-              <div className="flex items-center gap-3 p-3.5">
+              <div className="flex items-stretch">
                 <button
                   type="button"
-                  className="min-w-0 flex-1 text-left"
-                  onClick={() => !cancelled && setOpenId(open ? null : s.id)}
+                  className="flex min-h-[64px] min-w-0 flex-1 items-center gap-3 p-3.5 text-left"
+                  onClick={() => !cancelled && toggleOpen(s.id)}
                   aria-expanded={open}
                   disabled={cancelled}
                 >
+                  <span className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[16px] font-semibold capitalize" style={{ textDecoration: cancelled ? "line-through" : undefined }}>
                       {formatDateLabel(s.date).split(",")[0]}, {formatDateCompact(s.date)}
@@ -118,13 +129,25 @@ export function AttendanceBoard({
                       {absentCount > 0 && ` · ${absentCount} ${future ? "abgemeldet" : "abwesend"}`}
                     </div>
                   )}
+                  </span>
+                  {!cancelled && (
+                    <span
+                      aria-hidden
+                      className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[18px]"
+                      style={{
+                        background: "color-mix(in srgb, var(--dc-text) 7%, transparent)",
+                        transform: open ? "rotate(180deg)" : undefined,
+                        transition: "transform 150ms ease",
+                      }}
+                    >
+                      ▾
+                    </span>
+                  )}
                 </button>
-                {cancelled ? (
-                  <button type="button" className="btn btn-ghost flex-none" disabled={isPending} onClick={() => setCancelled(s, false)}>
+                {cancelled && (
+                  <button type="button" className="btn btn-ghost m-2.5 flex-none self-center" disabled={isPending} onClick={() => setCancelled(s, false)}>
                     Wiederherstellen
                   </button>
-                ) : (
-                  <span aria-hidden className="flex-none text-muted">{open ? "▴" : "▾"}</span>
                 )}
               </div>
 
@@ -173,15 +196,21 @@ export function AttendanceBoard({
                       );
                     })}
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-ghost mt-2"
-                    style={{ color: "var(--dc-accent-2-700)" }}
-                    disabled={isPending}
-                    onClick={() => setCancelled(s, true)}
-                  >
-                    Training entfernen
-                  </button>
+                  {/* Kept apart from the name list so it is not hit by accident. */}
+                  <div className="mt-4 flex items-center justify-between gap-3 pt-3" style={{ borderTop: "1px solid var(--dc-divider)" }}>
+                    <button type="button" className="btn btn-ghost" onClick={() => toggleOpen(s.id)}>
+                      Zuklappen
+                    </button>
+                    <button
+                      type="button"
+                      className="text-xs underline"
+                      style={{ color: "var(--dc-accent-2-700)" }}
+                      disabled={isPending}
+                      onClick={() => setCancelled(s, true)}
+                    >
+                      Training entfernen
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
