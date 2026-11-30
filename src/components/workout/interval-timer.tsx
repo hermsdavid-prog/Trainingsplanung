@@ -10,6 +10,7 @@ import {
   type TimerMode,
   type TimerPhase,
 } from "@/lib/interval-timer";
+import { ExerciseAnimation, hasExerciseAnimation } from "@/components/exercises/exercise-animation";
 
 const PREPARE_SEC = 10;
 const SOUND_KEY = "interval-timer-sound";
@@ -458,6 +459,9 @@ function TimerRunner({ phases, audio, onClose }: { phases: TimerPhase[]; audio: 
   }, [togglePause, finished]);
 
   const phase = phases[index];
+  // Work and the countdown before it show the exercise being done; a rest
+  // previews the one that comes next.
+  const shownAnimation = phase.kind === "rest" ? phase.nextAnimation : phase.animation;
   const leftMs = pausedLeft ?? Math.max(0, endsAt - now);
   const leftSec = Math.ceil(leftMs / 1000);
   const progress = phase.seconds > 0 ? 1 - leftMs / (phase.seconds * 1000) : 1;
@@ -541,11 +545,21 @@ function TimerRunner({ phases, audio, onClose }: { phases: TimerPhase[]; audio: 
                 {phase.side}
               </div>
             )}
+            {hasExerciseAnimation(shownAnimation) && (
+              <div
+                className="mt-3 rounded-xl p-2"
+                // The drawing uses the theme's text colour, so it sits on the
+                // theme background rather than on the coloured phase screen.
+                style={{ background: "var(--dc-bg)", width: "min(72vw, 300px)", height: "min(22dvh, 190px)", opacity: phase.kind === "work" ? 1 : 0.85 }}
+              >
+                <ExerciseAnimation animation={shownAnimation} />
+              </div>
+            )}
             <div
               role="timer"
               aria-live="off"
               className="mt-2 font-semibold leading-none tabular-nums"
-              style={{ fontSize: "min(34vw, 38dvh)" }}
+              style={{ fontSize: hasExerciseAnimation(shownAnimation) ? "min(28vw, 26dvh)" : "min(34vw, 38dvh)" }}
             >
               {formatClock(leftSec)}
             </div>

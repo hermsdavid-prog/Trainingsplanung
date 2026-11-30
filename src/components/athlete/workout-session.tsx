@@ -446,6 +446,7 @@ export function WorkoutSession({
   timerItems = NO_TIMER_ITEMS,
   instructionsByExercise,
   animationByExercise = NO_ANIMATIONS,
+  animationByItem = NO_ANIMATIONS,
   initialRpe,
   lastKnownByExercise = {},
   canAddExercises = false,
@@ -469,6 +470,8 @@ export function WorkoutSession({
   timerItems?: TimerItem[];
   instructionsByExercise: Record<string, ExerciseInstructions>;
   animationByExercise?: Record<string, string>;
+  // Per plan item, also for circuit rows without a linked exercise.
+  animationByItem?: Record<string, string>;
   initialRpe: number | null;
   lastKnownByExercise?: Record<string, { weight: string; reps: string }>;
   canAddExercises?: boolean;
@@ -1548,10 +1551,25 @@ export function WorkoutSession({
                   className="p-3.5"
                   style={{ background: "var(--dc-surface)", border: "1px solid var(--dc-divider)", marginTop: 26 }}
                 >
-                  <div className="kicker-accent-2">Cardio</div>
-                  <div className="mt-1.5 text-[17px] font-semibold leading-tight" style={{ fontFamily: "var(--dc-font-heading)" }}>
-                    {c.name}
-                    {c.spec ? <span className="font-normal"> — {c.spec}</span> : null}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <div className="kicker-accent-2">Cardio</div>
+                      <div className="mt-1.5 text-[17px] font-semibold leading-tight" style={{ fontFamily: "var(--dc-font-heading)" }}>
+                        {c.name}
+                        {c.spec ? <span className="font-normal"> — {c.spec}</span> : null}
+                      </div>
+                    </div>
+                    {hasExerciseAnimation(animationByItem[c.itemId]) && (
+                      <button
+                        type="button"
+                        onClick={() => setInstrItemId(c.itemId)}
+                        aria-label="Bewegungsablauf anzeigen"
+                        className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full text-[16px]"
+                        style={{ border: "1px solid var(--dc-accent)", color: "var(--dc-accent-700)" }}
+                      >
+                        i
+                      </button>
+                    )}
                   </div>
                   {(c.on || c.off || c.note) && (
                     <div className="mt-1 text-[13px]" style={{ color: "var(--dc-muted)" }}>
@@ -1868,13 +1886,14 @@ export function WorkoutSession({
         (() => {
           const ex = exercises.find((e) => e.itemId === instrItemId);
           const row = karateRows.find((r) => r.itemId === instrItemId);
+          const cardioItem = cardio.find((c) => c.itemId === instrItemId);
           const instrExerciseId = ex?.exerciseId ?? row?.exerciseId;
           const instr = instrExerciseId ? instructionsByExercise[instrExerciseId] : undefined;
-          const animation = instrExerciseId ? animationByExercise[instrExerciseId] : undefined;
-          const title = ex?.name ?? row?.name ?? "";
+          const animation = animationByItem[instrItemId] ?? (instrExerciseId ? animationByExercise[instrExerciseId] : undefined);
+          const title = ex?.name ?? row?.name ?? cardioItem?.name ?? "";
           const steps = instr?.steps ?? [];
-          const fallbackNote = ex?.note ?? row?.note ?? row?.desc ?? "";
-          const linkUrl = instr?.video_url || ex?.linkUrl || row?.linkUrl || "";
+          const fallbackNote = ex?.note ?? row?.note ?? row?.desc ?? cardioItem?.note ?? "";
+          const linkUrl = instr?.video_url || ex?.linkUrl || row?.linkUrl || cardioItem?.linkUrl || "";
           const linkLabel = instr?.video_url
             ? instr.video_label || "Video ansehen"
             : /youtube\.com|youtu\.be|vimeo\.com/i.test(linkUrl)

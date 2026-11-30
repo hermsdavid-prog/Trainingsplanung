@@ -13,6 +13,8 @@ export type TimerItem = {
   roundRestSec: number;
   // The plan's own wording, shown in the setup list.
   label: string;
+  // Key of the schematic movement animation, if the exercise has one.
+  animation?: string;
 };
 
 export type TimerMode = "circuit" | "sequence";
@@ -30,6 +32,8 @@ export type TimerPhase = {
   stations: number;
   // Name of the next work phase, for "Als Nächstes".
   next?: string;
+  animation?: string;
+  nextAnimation?: string;
 };
 
 type TimerSourceRow = {
@@ -58,7 +62,7 @@ export function parseSeconds(label: string | null | undefined): number | null {
   return null;
 }
 
-export function toTimerItems(rows: TimerSourceRow[]): TimerItem[] {
+export function toTimerItems(rows: TimerSourceRow[], animationByItem: Record<string, string> = {}): TimerItem[] {
   const items: TimerItem[] = [];
   for (const row of rows) {
     if (row.section !== "runden" && row.section !== "cardio") continue;
@@ -74,6 +78,7 @@ export function toTimerItems(rows: TimerSourceRow[]): TimerItem[] {
       rounds,
       roundRestSec: parseSeconds(row.round_rest) ?? 0,
       label: row.reps_or_duration ?? "",
+      animation: animationByItem[row.id],
     });
   }
   return items;
@@ -86,10 +91,11 @@ export function defaultSelection(items: TimerItem[]): string[] {
 }
 
 function workPhases(item: TimerItem, base: Omit<TimerPhase, "kind" | "seconds" | "name" | "side">): TimerPhase[] {
-  if (!item.perSide) return [{ ...base, kind: "work", seconds: item.workSec, name: item.name }];
+  const work = { ...base, kind: "work" as const, seconds: item.workSec, name: item.name, animation: item.animation };
+  if (!item.perSide) return [work];
   return [
-    { ...base, kind: "work", seconds: item.workSec, name: item.name, side: "links" },
-    { ...base, kind: "work", seconds: item.workSec, name: item.name, side: "rechts" },
+    { ...work, side: "links" },
+    { ...work, side: "rechts" },
   ];
 }
 
@@ -131,17 +137,21 @@ export function buildPhases(items: TimerItem[], mode: TimerMode, prepareSec = 10
   while (phases.length > 0 && phases[phases.length - 1].kind === "rest") phases.pop();
 
   const first = phases[0];
-  phases.unshift({ ...first, kind: "prepare", seconds: prepareSec, name: first.name, side: first.side, roundRest: false });
+  phases.unshift({ ...first, kind: "prepare", seconds: prepareSec, name: first.name, side: first.side, roundRest: false, animation: first.animation });
 
   // "Als Nächstes": the following work phase, from each phase's point of view.
   let nextWork: TimerPhase | undefined;
   for (let i = phases.length - 1; i >= 0; i--) {
     const phase = phases[i];
-    if (nextWork) phase.next = nextWork.side ? `${nextWork.name} (${nextWork.side})` : nextWork.name;
+    if (nextWork) {
+      phase.next = nextWork.side ? `${nextWork.name} (${nextWork.side})` : nextWork.name;
+      phase.nextAnimation = nextWork.animation;
+    }
     if (phase.kind === "work") nextWork = phase;
   }
   // The prepare phase announces the first work phase itself, not the one after.
   phases[0].next = undefined;
+  phases[0].nextAnimation = undefined;
 
   return phases;
 }

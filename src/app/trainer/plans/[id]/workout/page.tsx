@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateLabel } from "@/lib/date";
 import { toTimerItems } from "@/lib/interval-timer";
+import { animationsForItems } from "@/lib/item-animations";
 import { IntervalTimerButton } from "@/components/workout/interval-timer";
 import {
   WorkoutOverview,
@@ -52,6 +53,7 @@ export default async function TrainerPlanWorkoutPage({
     : [{ data: [] }, { data: [] }];
   const animationByExercise: Record<string, string> = {};
   for (const row of animationRows ?? []) if (row.animation) animationByExercise[row.id] = row.animation;
+  const animationByItem = await animationsForItems(supabase, items ?? []);
   const instructionsByExercise: Record<string, { steps: string[]; video_url: string | null; video_label: string | null }> = {};
   for (const row of instructionRows ?? []) {
     instructionsByExercise[row.exercise_id] = {
@@ -125,7 +127,7 @@ export default async function TrainerPlanWorkoutPage({
         </div>
         <h2 className="mt-1.5 text-[27px] leading-[1.08]">{plan.title}</h2>
       </div>
-      <IntervalTimerButton items={toTimerItems(items ?? [])} className="mt-4" />
+      <IntervalTimerButton items={toTimerItems(items ?? [], animationByItem)} className="mt-4" />
       <div className="mt-5 max-w-[560px]">
         <WorkoutOverview
           isAthletik={isAthletik}
@@ -134,6 +136,7 @@ export default async function TrainerPlanWorkoutPage({
           karateRows={karateRows}
           instructionsByExercise={instructionsByExercise}
           animationByExercise={animationByExercise}
+          animationByItem={animationByItem}
         />
       </div>
     </div>

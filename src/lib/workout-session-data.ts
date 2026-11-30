@@ -9,6 +9,7 @@ import { testUnit } from "@/lib/test-unit";
 import { computeRsi, jumpMetrics } from "@/lib/jump-metrics";
 import { defaultMvt, fitLoadVelocity, vbtSpec } from "@/lib/vbt";
 import { toTimerItems } from "@/lib/interval-timer";
+import { animationsForItems } from "@/lib/item-animations";
 import type { SessionExercise, SessionCardio, SessionKarateRow } from "@/components/athlete/workout-session";
 
 const VBT_PROFILE_DAYS = 56;
@@ -305,6 +306,7 @@ export async function loadWorkoutSession(supabase: SupabaseClient<Database>, pla
 
   const animationByExercise: Record<string, string> = {};
   for (const row of animationRows ?? []) if (row.animation) animationByExercise[row.id] = row.animation;
+  const animationByItem = await animationsForItems(supabase, items ?? []);
 
   const planKicker = `${formatDateLabel(plan.date)}${trainerProfile?.full_name ? ` · ${trainerProfile.full_name}` : ""}${
     plan.scope_type === "group" && plan.groups?.name ? ` · ${plan.groups.name}` : ""
@@ -320,7 +322,8 @@ export async function loadWorkoutSession(supabase: SupabaseClient<Database>, pla
     exercises,
     cardio,
     karateRows,
-    timerItems: toTimerItems(items ?? []),
+    timerItems: toTimerItems(items ?? [], animationByItem),
+    animationByItem,
     instructionsByExercise,
     animationByExercise,
     initialRpe: rating?.rpe ?? null,

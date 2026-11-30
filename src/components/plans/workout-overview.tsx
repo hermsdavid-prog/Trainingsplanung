@@ -50,6 +50,7 @@ export function WorkoutOverview({
   karateRows,
   instructionsByExercise,
   animationByExercise = {},
+  animationByItem = {},
 }: {
   isAthletik: boolean;
   kraft: OverviewKraft[];
@@ -57,6 +58,8 @@ export function WorkoutOverview({
   karateRows: OverviewKarateRow[];
   instructionsByExercise: Record<string, Instructions>;
   animationByExercise?: Record<string, string>;
+  // Per plan item, also for circuit rows without a linked exercise.
+  animationByItem?: Record<string, string>;
 }) {
   const [instrId, setInstrId] = useState<string | null>(null);
 
@@ -67,7 +70,7 @@ export function WorkoutOverview({
     ? (kraft.find((e) => e.id === instrId)?.exerciseId ?? cardio.find((c) => c.id === instrId)?.exerciseId)
     : karateRows.find((r) => r.id === instrId)?.exerciseId;
   const instr = instrExerciseId ? instructionsByExercise[instrExerciseId] : undefined;
-  const animationKey = instrExerciseId ? animationByExercise[instrExerciseId] : undefined;
+  const animationKey = (instrId ? animationByItem[instrId] : undefined) ?? (instrExerciseId ? animationByExercise[instrExerciseId] : undefined);
   const animation = hasExerciseAnimation(animationKey) ? animationKey : undefined;
   const hasGuide = (exerciseId: string) =>
     (instructionsByExercise[exerciseId]?.steps.length ?? 0) > 0 || hasExerciseAnimation(animationByExercise[exerciseId]);
@@ -102,7 +105,7 @@ export function WorkoutOverview({
                           </a>
                         )}
                       </div>
-                      {ex.exerciseId && hasGuide(ex.exerciseId) && (
+                      {((ex.exerciseId && hasGuide(ex.exerciseId)) || hasExerciseAnimation(animationByItem[ex.id])) && (
                         <button
                           type="button"
                           onClick={() => setInstrId(ex.id)}
@@ -146,7 +149,7 @@ export function WorkoutOverview({
                           </a>
                         )}
                       </div>
-                      {c.exerciseId && hasGuide(c.exerciseId) && (
+                      {((c.exerciseId && hasGuide(c.exerciseId)) || hasExerciseAnimation(animationByItem[c.id])) && (
                         <button
                           type="button"
                           onClick={() => setInstrId(c.id)}
@@ -196,7 +199,7 @@ export function WorkoutOverview({
                         </a>
                       )}
                     </div>
-                    {row.exerciseId && hasGuide(row.exerciseId) && (
+                    {((row.exerciseId && hasGuide(row.exerciseId)) || hasExerciseAnimation(animationByItem[row.id])) && (
                       <button
                         type="button"
                         onClick={() => setInstrId(row.id)}
