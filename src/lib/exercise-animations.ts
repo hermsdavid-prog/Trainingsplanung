@@ -698,10 +698,12 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     anchor: "ankle",
     anchorAt: { x: 0, y: -50 },
     farLeg: true,
-    scale: { fore: 0.35 },
+    // Seen from the front: the top arm points up, the far forearm props the body.
+    farArm: true,
+    scale: { fore2: 0.35 },
     frames: [
-      { trunk: 263, neck: 266, thigh: 83, shin: 83, foot: 0, thigh2: 120, shin2: 110, foot2: 90, upper: 180, fore: 270 },
-      { trunk: 263, neck: 266, thigh: 83, shin: 83, foot: 0, thigh2: 87, shin2: 88, foot2: 0, upper: 180, fore: 270 },
+      { trunk: 263, neck: 266, thigh: 83, shin: 83, foot: 0, thigh2: 120, shin2: 110, foot2: 90, upper: 0, fore: 0, upper2: 180, fore2: 270 },
+      { trunk: 263, neck: 266, thigh: 83, shin: 83, foot: 0, thigh2: 87, shin2: 88, foot2: 0, upper: 0, fore: 0, upper2: 180, fore2: 270 },
     ],
     moves: [1.2, 1.2],
     holds: [0.4, 0.6],
