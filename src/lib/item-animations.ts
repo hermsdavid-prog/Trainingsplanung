@@ -18,6 +18,20 @@ function nameKey(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, " ").replace(/(.)\1+/g, "$1");
 }
 
+// Rows whose exercise is not in the library under a plain name ("TRX Rudern"
+// lives only as "Stabi-Zirkel 1: TRX Rudern", "Medball" is short for
+// "Medizinball"): matched by pattern as the last resort.
+const NAME_PATTERNS: [RegExp, string][] = [
+  [/\btrx[- ]?rudern\b/i, "trx-rudern"],
+  [/\bholzhacker\b/i, "holzhacker"],
+  [/\b(medball|medizinball)[- ]?rotationswurf\b/i, "medizinball-rotationswurf"],
+  [/\bcopenhagen[- ]adduktion\b/i, "copenhagen-adduktion"],
+];
+
+export function patternAnimation(name: string): string | undefined {
+  return NAME_PATTERNS.find(([re]) => re.test(name))?.[1];
+}
+
 type ItemRef = { id: string; exercise_id: string | null; exercise_name: string };
 
 // Animation key per plan item: the linked exercise's animation, otherwise the
@@ -40,7 +54,8 @@ export async function animationsForItems(
     const anim =
       (item.exercise_id ? byId.get(item.exercise_id) : undefined) ??
       byName.get(nameKey(item.exercise_name)) ??
-      byName.get(nameKey(circuitBaseName(item.exercise_name)));
+      byName.get(nameKey(circuitBaseName(item.exercise_name))) ??
+      patternAnimation(item.exercise_name);
     if (anim) result[item.id] = anim;
   }
   return result;

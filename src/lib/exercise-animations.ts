@@ -198,6 +198,20 @@ function onBack(j: Joints, along: number, back: number): Point {
 const ANKLE_UP = { x: 0, y: -6 };
 const line = (a: Point, b: Point, tone: Tone = "equip", width?: number): Shape => ({ kind: "line", a, b, tone, width });
 const dot = (c: Point, r = 3.5): Shape => ({ kind: "circle", c, r, tone: "equip", fill: true });
+// Dumbbell in the hand, bar across the grip.
+const dumbbell = (c: Point): Shape[] => [
+  line({ x: c.x - 7, y: c.y }, { x: c.x + 7, y: c.y }, "equip", 3),
+  { kind: "circle", c: { x: c.x - 8, y: c.y }, r: 4, tone: "equip", fill: true },
+  { kind: "circle", c: { x: c.x + 8, y: c.y }, r: 4, tone: "equip", fill: true },
+];
+// Kettlebell that swings in line with the forearm (the bell hangs past the grip).
+const swingBell = (j: Joints): Shape[] => {
+  const dx = j.wrist.x - j.elbow.x;
+  const dy = j.wrist.y - j.elbow.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const c = { x: j.wrist.x + (dx / len) * 10, y: j.wrist.y + (dy / len) * 10 };
+  return [{ kind: "circle", c, r: 7.5, tone: "equip" }, dot(j.wrist, 2.5)];
+};
 const flatBench = (x1: number, x2: number, top: number): Shape[] => [
   box(x1, top, x2 - x1, 6),
   line({ x: x1 + 8, y: top + 6 }, { x: x1 + 8, y: FLOOR }),
@@ -628,6 +642,113 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
       dot({ x: 105, y: -70 }, 4.5),
       dot(j.wrist, 3),
     ],
+  },
+  ausfallschritte: {
+    label: "Ausfallschritt",
+    anchor: "ankle2",
+    anchorAt: ANKLE_UP,
+    farLeg: true,
+    frames: [
+      { trunk: 0, thigh: 180, shin: 180, thigh2: 180, shin2: 180, foot2: 92, upper: 180, fore: 180 },
+      { trunk: 2, thigh: 95, shin: 180, thigh2: 180, shin2: 267, foot2: 120, upper: 182, fore: 182 },
+    ],
+    moves: [1.3, 1.2],
+    holds: [0.4, 0.3],
+    props: () => [floor(-30, 115)],
+  },
+  "kettlebell-swing": {
+    label: "Kettlebell Swing",
+    anchor: "ankle",
+    anchorAt: ANKLE_UP,
+    frames: [
+      { trunk: 72, neck: 60, thigh: 160, shin: 196, upper: 205, fore: 210 },
+      { trunk: 0, thigh: 180, shin: 181, upper: 92, fore: 92 },
+    ],
+    moves: [0.7, 0.8],
+    holds: [0.1, 0.25],
+    props: (j) => [floor(-60, 95), ...swingBell(j)],
+  },
+  "kurzhantel-reissen": {
+    label: "Kurzhantel Reißen",
+    anchor: "ankle",
+    anchorAt: ANKLE_UP,
+    frames: [
+      { trunk: 52, neck: 40, thigh: 112, shin: 200, upper: 182, fore: 182 },
+      { trunk: -2, thigh: 182, shin: 180, foot: 125, upper: 150, fore: 20, lift: 4 },
+      { trunk: 2, thigh: 172, shin: 190, upper: 2, fore: 2 },
+    ],
+    moves: [0.6, 0.45, 1.1],
+    holds: [0.35, 0, 0.7],
+    props: (j) => [floor(-55, 70), ...dumbbell(j.wrist)],
+  },
+  "trx-rudern": {
+    label: "TRX Rudern",
+    anchor: "ankle",
+    anchorAt: ANKLE_UP,
+    frames: [
+      { trunk: -38, neck: -30, thigh: 142, shin: 142, foot: 60, upper: 52, fore: 52 },
+      { trunk: -24, neck: -18, thigh: 156, shin: 156, foot: 75, upper: 205, fore: 70 },
+    ],
+    moves: [1.0, 1.3],
+    holds: [0.3, 0.5],
+    props: (j) => [floor(-80, 40), line({ x: 22, y: -205 }, j.wrist, "equip", 1.5), dot({ x: 22, y: -205 }, 4), dot(j.wrist, 3)],
+  },
+  "copenhagen-adduktion": {
+    label: "Copenhagen Adduktion",
+    anchor: "ankle",
+    anchorAt: { x: 0, y: -50 },
+    farLeg: true,
+    scale: { fore: 0.35 },
+    frames: [
+      { trunk: 263, neck: 266, thigh: 83, shin: 83, foot: 0, thigh2: 120, shin2: 110, foot2: 90, upper: 180, fore: 270 },
+      { trunk: 263, neck: 266, thigh: 83, shin: 83, foot: 0, thigh2: 87, shin2: 88, foot2: 0, upper: 180, fore: 270 },
+    ],
+    moves: [1.2, 1.2],
+    holds: [0.4, 0.6],
+    props: () => [floor(-170, 35), ...flatBench(-14, 30, -44)],
+  },
+  holzhacker: {
+    label: "Holzhacker am Kabelzug",
+    anchor: "ankle",
+    anchorAt: ANKLE_UP,
+    frames: [
+      { trunk: -6, thigh: 178, shin: 182, upper: -35, fore: -40 },
+      { trunk: 14, thigh: 165, shin: 196, upper: 145, fore: 150 },
+    ],
+    moves: [0.9, 1.3],
+    holds: [0.3, 0.4],
+    props: (j) => [
+      floor(-95, 70),
+      line({ x: -88, y: -215 }, { x: -88, y: FLOOR }, "ground", 6),
+      line({ x: -82, y: -195 }, j.wrist, "equip", 1.5),
+      dot({ x: -82, y: -195 }, 4.5),
+      dot(j.wrist, 3),
+    ],
+  },
+  "medizinball-rotationswurf": {
+    label: "Medizinball Rotationswurf",
+    anchor: "ankle",
+    anchorAt: ANKLE_UP,
+    frames: [
+      { trunk: -4, thigh: 172, shin: 190, upper: 228, fore: 240 },
+      { trunk: 10, thigh: 182, shin: 178, upper: 80, fore: 78 },
+    ],
+    moves: [0.45, 1.2],
+    holds: [0.5, 0.3],
+    props: (j) => [floor(-70, 100), { kind: "circle", c: j.wrist, r: 9, tone: "equip" }],
+  },
+  "plank-beinheben": {
+    label: "Plank mit Beinheben",
+    anchor: "toe2",
+    anchorAt: { x: 0, y: 0 },
+    farLeg: true,
+    frames: [
+      { trunk: 278.7, neck: 276, thigh: 98.7, shin: 98.7, foot: 200, thigh2: 98.7, shin2: 98.7, foot2: 200, upper: 180, fore: 270 },
+      { trunk: 278.7, neck: 276, thigh: 84, shin: 84, foot: 175, thigh2: 98.7, shin2: 98.7, foot2: 200, upper: 180, fore: 270 },
+    ],
+    moves: [0.9, 0.9],
+    holds: [0.4, 1.0],
+    props: () => [floor(-175, 20)],
   },
 };
 

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { circuitBaseName } from "@/lib/item-animations";
+import { circuitBaseName, patternAnimation } from "@/lib/item-animations";
 
 it("strips circuit prefixes, sides and remarks", () => {
   expect(circuitBaseName("Stabi-Zirkel 3: Pallof Press")).toBe("Pallof Press");
@@ -10,4 +10,12 @@ it("strips circuit prefixes, sides and remarks", () => {
   expect(circuitBaseName("Bulgarian Split Squat (hinterer Fuß auf der Bank)")).toBe("Bulgarian Split Squat");
   expect(circuitBaseName("Kniebeuge")).toBe("Kniebeuge");
   expect(circuitBaseName("EE: Pogo Jumps")).toBe("EE: Pogo Jumps");
+});
+
+it("matches name variants by pattern", () => {
+  expect(patternAnimation("Stabi-Zirkel 1: TRX Rudern")).toBe("trx-rudern");
+  expect(patternAnimation("Core-Zirkel 4: Holzhacker am Kabelzug")).toBe("holzhacker");
+  expect(patternAnimation("EE: Medball Rotationswurf links")).toBe("medizinball-rotationswurf");
+  expect(patternAnimation("Warm Up zum Rotationswurf")).toBeUndefined();
+  expect(patternAnimation("Kniebeuge")).toBeUndefined();
 });
