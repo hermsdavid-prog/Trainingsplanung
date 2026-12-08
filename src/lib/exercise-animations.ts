@@ -752,6 +752,20 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     holds: [0.4, 1.0],
     props: () => [floor(-175, 20)],
   },
+  // High plank on the far hand; the near hand taps the opposite shoulder.
+  "plank-schulterantippen": {
+    label: "Plank mit Schulterantippen",
+    anchor: "wrist2",
+    anchorAt: { x: 0, y: 0 },
+    farArm: true,
+    frames: [
+      { trunk: 288.7, neck: 286, thigh: 108.7, shin: 108.7, foot: 200, upper: 180, fore: 180, upper2: 180, fore2: 180 },
+      { trunk: 288.7, neck: 286, thigh: 108.7, shin: 108.7, foot: 200, upper: 150, fore: 330, upper2: 180, fore2: 180 },
+    ],
+    moves: [0.45, 0.45],
+    holds: [0.35, 0.35],
+    props: () => [floor(-30, 150)],
+  },
 };
 
 // Drawing list ---------------------------------------------------------------

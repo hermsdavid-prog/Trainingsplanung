@@ -17,5 +17,6 @@ it("matches name variants by pattern", () => {
   expect(patternAnimation("Core-Zirkel 4: Holzhacker am Kabelzug")).toBe("holzhacker");
   expect(patternAnimation("EE: Medball Rotationswurf links")).toBe("medizinball-rotationswurf");
   expect(patternAnimation("Warm Up zum Rotationswurf")).toBeUndefined();
+  expect(patternAnimation("Core-Zirkel 1: Plank mit Schulterantippen")).toBe("plank-schulterantippen");
   expect(patternAnimation("Kniebeuge")).toBeUndefined();
 });

@@ -26,6 +26,7 @@ const NAME_PATTERNS: [RegExp, string][] = [
   [/\bholzhacker\b/i, "holzhacker"],
   [/\b(medball|medizinball)[- ]?rotationswurf\b/i, "medizinball-rotationswurf"],
   [/\bcopenhagen[- ]adduktion\b/i, "copenhagen-adduktion"],
+  [/\b(schulter ?antippen|shoulder ?taps?)\b/i, "plank-schulterantippen"],
 ];
 
 export function patternAnimation(name: string): string | undefined {
