@@ -23,7 +23,9 @@ function nameKey(name: string): string {
 // "Medizinball"): matched by pattern as the last resort.
 const NAME_PATTERNS: [RegExp, string][] = [
   [/\btrx[- ]?rudern\b/i, "trx-rudern"],
-  [/\bholzhacker\b/i, "holzhacker"],
+  [/\b(holzhacker|woodchopp?er)\b.*\b(aufwärts|aufwaerts|low[- ]to[- ]high)\b/i, "holzhacker-aufwaerts"],
+  [/\b(holzhacker|woodchopp?er)\b/i, "holzhacker"],
+  [/\b(cable|kabel)[- ]?crunch(es)?\b/i, "cable-crunch"],
   [/\b(medball|medizinball)[- ]?rotationswurf\b/i, "medizinball-rotationswurf"],
   [/\bcopenhagen[- ]adduktion\b/i, "copenhagen-adduktion"],
   [/\b(schulter ?antippen|shoulder ?taps?)\b/i, "plank-schulterantippen"],

@@ -727,6 +727,45 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
       dot(j.wrist, 3),
     ],
   },
+  // Low pulley behind: diagonal pull from the hip up past the far shoulder.
+  "holzhacker-aufwaerts": {
+    label: "Woodchopper aufwärts",
+    anchor: "ankle",
+    anchorAt: ANKLE_UP,
+    frames: [
+      { trunk: 12, thigh: 163, shin: 197, upper: 205, fore: 210 },
+      { trunk: -4, thigh: 180, shin: 180, upper: 40, fore: 35 },
+    ],
+    moves: [1.0, 1.2],
+    holds: [0.3, 0.4],
+    props: (j) => [
+      floor(-95, 70),
+      line({ x: -88, y: -215 }, { x: -88, y: FLOOR }, "ground", 6),
+      line({ x: -82, y: -18 }, j.wrist, "equip", 1.5),
+      dot({ x: -82, y: -18 }, 4.5),
+      dot(j.wrist, 3),
+    ],
+  },
+  // Kneeling under a high pulley, rope at the head; only the trunk rolls in.
+  "cable-crunch": {
+    label: "Cable Crunch",
+    anchor: "knee",
+    anchorAt: { x: 0, y: -4 },
+    frames: [
+      { trunk: 10, neck: 12, thigh: 180, shin: 270, foot: 255, upper: 140, fore: 340 },
+      { trunk: 70, neck: 105, thigh: 180, shin: 270, foot: 255, upper: 200, fore: 40 },
+    ],
+    moves: [1.0, 1.3],
+    holds: [0.5, 0.3],
+    props: (j) => [
+      floor(-60, 105),
+      line({ x: 95, y: -230 }, { x: 95, y: FLOOR }, "ground", 6),
+      line({ x: 95, y: -215 }, { x: 40, y: -215 }, "ground", 4),
+      line({ x: 40, y: -215 }, j.wrist, "equip", 1.5),
+      dot({ x: 40, y: -215 }, 4),
+      dot(j.wrist, 3),
+    ],
+  },
   "medizinball-rotationswurf": {
     label: "Medizinball Rotationswurf",
     anchor: "ankle",
